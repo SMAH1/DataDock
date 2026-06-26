@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            binary: datadock.exe
+            asset_name: datadock-win-x64.exe
+
+          - os: ubuntu-22.04
+            rid: linux-x64
+            binary: datadock
+            asset_name: datadock-linux-x64
+
+          - os: ubuntu-latest
+            rid: linux-musl-x64
+            binary: datadock
+            asset_name: datadock-linux-musl-x64
+
+          - os: ubuntu-24.04-arm
+            rid: linux-arm64
+            binary: datadock
+            asset_name: datadock-linux-arm64
+
+          - os: macos-latest
+            rid: osx-arm64
+            binary: datadock
+            asset_name: datadock-osx-arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.x'
+
+      - name: Install AOT dependencies (Linux glibc)
+        if: matrix.rid == 'linux-x64' || matrix.rid == 'linux-arm64'
+        run: sudo apt-get install -y clang zlib1g-dev
+
+      - name: Install AOT dependencies (Linux musl)
+        if: matrix.rid == 'linux-musl-x64'
+        run: sudo apt-get install -y clang musl-tools zlib1g-dev
+
+      - name: Publish
+        run: >
+          dotnet publish src/DataDock.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          -o ./out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: ./out/${{ matrix.binary }}
+          if-no-files-found: error
+
+  release:
+    name: Create Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+
+      - name: Collect binaries
+        run: |
+          mkdir release
+          mv ./artifacts/datadock-win-x64.exe/datadock.exe    ./release/datadock-win-x64.exe
+          mv ./artifacts/datadock-linux-x64/datadock           ./release/datadock-linux-x64
+          mv ./artifacts/datadock-linux-musl-x64/datadock       ./release/datadock-linux-musl-x64
+          mv ./artifacts/datadock-linux-arm64/datadock         ./release/datadock-linux-arm64
+          mv ./artifacts/datadock-osx-arm64/datadock           ./release/datadock-osx-arm64
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: DataDock ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            ./release/datadock-win-x64.exe
+            ./release/datadock-linux-x64
+            ./release/datadock-linux-musl-x64
+            ./release/datadock-linux-arm64
+            ./release/datadock-osx-arm64

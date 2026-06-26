@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataDock</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="logo">
+    <a class="logo-text" href="https://github.com/SMAH1/DataDock">DataDock</a>
+    </div>
+    <div class="topbar-right">
+    <select id="lang-select" class="lang-select" onchange="App.onLangChange(this)" title="Language"></select>
+    <dock-icon id="theme-toggle" name="sun" class="action-icon" onclick="App.toggleTheme()" data-i18n-title="toggleTheme" role="button"></dock-icon>
+    <button id="logout-btn"  class="btn btn-ghost hidden" onclick="App.logout()">
+        <span data-i18n="logout">Logout</span>
+    </button>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main id="app">
+
+    <!-- Login panel -->
+    <section id="login-panel" class="panel hidden">
+    <div class="card login-card">
+        <h2 data-i18n="loginTitle">Sign In</h2>
+        <p class="hint" data-i18n="loginHint">Enter your 6-digit TOTP code</p>
+        <div class="field">
+        <input id="totp-input" type="text" inputmode="numeric" maxlength="6"
+                autocomplete="one-time-code" placeholder="000000"
+                onkeydown="if(event.key==='Enter') App.login()" />
+        </div>
+        <button class="btn btn-primary" onclick="App.login()">
+        <span data-i18n="login">Sign In</span>
+        </button>
+        <p id="login-error" class="error hidden"></p>
+    </div>
+    </section>
+
+    <!-- Upload panel -->
+    <section id="upload-panel" class="panel hidden">
+    <div class="card">
+        <!-- Tabs -->
+        <div class="tabs">
+        <button class="tab active" id="tab-file" onclick="App.switchTab('file')">
+            <dock-icon name="cloud-upload" class="tab-icon"></dock-icon><span data-i18n="tabFile">File</span>
+        </button>
+        <button class="tab" id="tab-text" onclick="App.switchTab('text')">
+            <dock-icon name="file-text" class="tab-icon"></dock-icon><span data-i18n="tabText">Text</span>
+        </button>
+        <button class="tab" id="tab-download" onclick="App.switchTab('download')">
+            <dock-icon name="globe" class="tab-icon"></dock-icon><span data-i18n="tabDownload">Download</span>
+        </button>
+        </div>
+
+        <!-- File tab -->
+        <div id="file-section">
+        <div id="drop-zone" class="drop-zone"
+                ondragover="App.onDragOver(event)" ondragleave="App.onDragLeave(event)"
+                ondrop="App.onDrop(event)" onclick="document.getElementById('file-input').click()">
+            <dock-icon name="cloud-upload" class="drop-icon"></dock-icon>
+            <p data-i18n="dropHint">Drag & drop files here or click to browse</p>
+        </div>
+        <input type="file" id="file-input" multiple hidden onchange="App.onFileSelect(event)" />
+        <div id="upload-progress" class="hidden">
+            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            <p id="progress-text" class="hint"></p>
+        </div>
+        </div>
+
+        <!-- Text tab -->
+        <div id="text-section" class="hidden">
+        <textarea id="text-input" rows="6" data-i18n-placeholder="textPlaceholder"
+                    placeholder="Paste or type your text here…"></textarea>
+        <button class="btn btn-primary btn-block" onclick="App.sendText()">
+            <span data-i18n="send">Send</span>
+        </button>
+        </div>
+
+        <!-- Download tab -->
+        <div id="download-section" class="hidden">
+        <div class="field">
+            <input id="url-input" type="url" data-i18n-placeholder="urlPlaceholder"
+                    placeholder="https://example.com/file.zip"
+                    onkeydown="if(event.key==='Enter') App.fetchUrl()" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="App.fetchUrl()">
+            <span data-i18n="fetch">Fetch</span>
+        </button>
+        <div id="url-progress" class="hidden">
+            <div class="progress-bar"><div id="url-progress-fill" class="progress-fill progress-fill--indeterminate"></div></div>
+            <p id="url-progress-text" class="hint"></p>
+        </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- Items list -->
+    <section id="items-panel" class="panel hidden">
+    <div class="card">
+        <div class="list-header">
+            <h2 data-i18n="itemsTitle">Items</h2>
+            <div id="batch-toolbar" class="batch-toolbar hidden">
+                <span id="batch-count" class="batch-count"></span>
+                <dock-icon name="lock-open" class="action-icon action-icon--unlock batch-pub-btn" onclick="App.batchSetPublic(true)" data-i18n-title="batchMakePublic" role="button"></dock-icon>
+                <dock-icon name="lock" class="action-icon action-icon--lock batch-pub-btn" onclick="App.batchSetPublic(false)" data-i18n-title="batchMakePrivate" role="button"></dock-icon>
+                <dock-icon name="trash" class="action-icon action-icon--delete" onclick="App.batchDelete()" data-i18n-title="batchDelete" role="button"></dock-icon>
+            </div>
+            <dock-icon name="rotate-ccw" class="btn-refresh-icon btn-refresh" onclick="App.loadItems()" title="Refresh" role="button" tabindex="0"></dock-icon>
+        </div>
+        <div id="items-empty" class="empty-state hidden">
+        <p data-i18n="noItems">No items yet.</p>
+        </div>
+        <div id="items-list" class="items-list"></div>
+    </div>
+    </section>
+
+    <!-- Notification toast -->
+    <div id="toast" class="toast hidden"></div>
+
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

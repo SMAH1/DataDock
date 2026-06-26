@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="DevUI" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="src/DataDock.csproj" />
+  <Project Path="tests/DataDock.Tests.csproj">
+    <BuildType Solution="DevUI|*" Project="Debug" />
+  </Project>
+</Solution>

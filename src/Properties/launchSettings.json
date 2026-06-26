@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "DataDock": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      //"commandLineArgs": "--show-qr",
+      //"commandLineArgs": "--config-db",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+        //,"DATADOCK_ALLOWED_IPS": "127.0.0.2"
+      },
+      "applicationUrl": "https://localhost:4942;http://localhost:4943"
+    }
+  }
+}
